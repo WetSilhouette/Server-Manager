@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Server Manager{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  {% if user %}
+  <nav>
+    <strong>Server Manager</strong>
+    <span style="float:right">
+      <a href="/dashboard">Dashboard</a> &nbsp;
+      <a href="/settings">Settings</a> &nbsp;
+      <a href="/logout">Logout</a>
+    </span>
+  </nav>
+  {% endif %}
+  <main>
+    {% if flash %}
+    <div class="flash {{ flash.type }}">{{ flash.message }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

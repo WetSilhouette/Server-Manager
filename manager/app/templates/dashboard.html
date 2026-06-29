@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Server Manager{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<a href="/modpacks/new" class="btn">+ Add Modpack</a>
+<div class="card-grid">
+  {% for mp in modpacks %}
+  <div class="card">
+    <h2>{{ mp.name }}</h2>
+    <p class="status status-{{ mp.instance.status if mp.instance else 'stopped' }}">
+      {{ mp.instance.status if mp.instance else 'no instance' }}
+    </p>
+    <p>File ID: {{ mp.current_file_id or '—' }}</p>
+    <p>Channel: {{ mp.release_channel }}</p>
+    <div class="actions">
+      <a href="/modpacks/{{ mp.id }}" class="btn">Detail</a>
+    </div>
+  </div>
+  {% else %}
+  <p>No modpacks configured yet. <a href="/modpacks/new">Add one.</a></p>
+  {% endfor %}
+</div>
+{% endblock %}

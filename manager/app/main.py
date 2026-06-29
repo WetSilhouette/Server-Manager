@@ -1,0 +1,29 @@
+import secrets
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
+from app.core.database import init_db
+from app.api.auth import router as auth_router
+from app.api.dashboard import router as dashboard_router
+
+SECRET_KEY = secrets.token_hex(32)  # replaced by env var in production
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await init_db()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
+app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, session_cookie="sm_session", https_only=False)
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+
+app.include_router(auth_router)
+app.include_router(dashboard_router)
+
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
