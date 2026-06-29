@@ -7,6 +7,7 @@ from app.core.database import init_db
 from app.api.auth import router as auth_router
 from app.api.dashboard import router as dashboard_router
 from app.api.modpacks import router as modpacks_router
+from app.api.console import router as console_router
 
 SECRET_KEY = secrets.token_hex(32)  # replaced by env var in production
 
@@ -24,6 +25,7 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 app.include_router(auth_router)
 app.include_router(dashboard_router)
 app.include_router(modpacks_router)
+app.include_router(console_router)
 
 
 @app.get("/health")

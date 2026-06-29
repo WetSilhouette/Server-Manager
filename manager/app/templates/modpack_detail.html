@@ -37,6 +37,7 @@
 {% endif %}
 
 <div class="action-bar" style="margin-top:1rem">
+  <a href="/modpacks/{{ mp.id }}/console" class="btn btn-secondary">Console</a>
   <a href="/modpacks/{{ mp.id }}/edit" class="btn btn-secondary">Edit Settings</a>
   <form method="post" action="/modpacks/{{ mp.id }}/delete" style="display:inline"
         onsubmit="return confirm('Delete {{ mp.name }} and remove its container? World data is kept.')">

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Console — {{ mp.name }}{% endblock %}
+{% block content %}
+<div class="console-header">
+  <h1>{{ mp.name }} — Console</h1>
+  <span class="status status-{{ mp.instance.status if mp.instance else 'stopped' }}">
+    {{ mp.instance.status if mp.instance else 'stopped' }}
+  </span>
+  <a href="/modpacks/{{ mp.id }}" class="btn btn-secondary" style="margin-left:auto">← Back</a>
+</div>
+
+<div id="log-box" class="log-box" aria-live="polite"></div>
+
+<div id="rcon-output" class="rcon-output"></div>
+
+<form id="rcon-form" class="rcon-form" autocomplete="off">
+  <input
+    id="rcon-input"
+    type="text"
+    name="command"
+    placeholder="Enter RCON command…"
+    spellcheck="false"
+    {% if not mp.instance or mp.instance.status != 'running' %}disabled title="Server is not running"{% endif %}
+  >
+  <button type="submit" class="btn"
+    {% if not mp.instance or mp.instance.status != 'running' %}disabled{% endif %}>Send</button>
+</form>
+
+<script>
+(function () {
+  const logBox = document.getElementById('log-box');
+  const rconOutput = document.getElementById('rcon-output');
+  const rconForm = document.getElementById('rcon-form');
+  const rconInput = document.getElementById('rcon-input');
+
+  // ── WebSocket log stream ──────────────────────────────────────────────
+  const wsProto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(`${wsProto}://${location.host}/ws/modpacks/{{ mp.id }}/logs`);
+
+  ws.onmessage = (e) => {
+    const div = document.createElement('div');
+    div.className = 'log-line';
+    div.textContent = e.data;
+    logBox.appendChild(div);
+    logBox.scrollTop = logBox.scrollHeight;
+  };
+
+  ws.onclose = () => {
+    const div = document.createElement('div');
+    div.className = 'log-line log-dim';
+    div.textContent = '— log stream closed —';
+    logBox.appendChild(div);
+  };
+
+  ws.onerror = () => {
+    const div = document.createElement('div');
+    div.className = 'log-line rcon-err';
+    div.textContent = '[WebSocket error — is the server running?]';
+    logBox.appendChild(div);
+  };
+
+  // ── RCON form ─────────────────────────────────────────────────────────
+  const history = [];
+  let histIdx = -1;
+
+  rconInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp') {
+      histIdx = Math.min(histIdx + 1, history.length - 1);
+      rconInput.value = history[histIdx] ?? '';
+      e.preventDefault();
+    } else if (e.key === 'ArrowDown') {
+      histIdx = Math.max(histIdx - 1, -1);
+      rconInput.value = histIdx >= 0 ? history[histIdx] : '';
+      e.preventDefault();
+    }
+  });
+
+  rconForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const cmd = rconInput.value.trim();
+    if (!cmd) return;
+
+    history.unshift(cmd);
+    histIdx = -1;
+    rconInput.value = '';
+
+    const resp = await fetch('/modpacks/{{ mp.id }}/rcon', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'command=' + encodeURIComponent(cmd),
+    });
+    const html = await resp.text();
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    rconOutput.appendChild(tmp.firstChild);
+    rconOutput.scrollTop = rconOutput.scrollHeight;
+  });
+})();
+</script>
+{% endblock %}

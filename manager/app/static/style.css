@@ -181,3 +181,55 @@ button[disabled] { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
 }
 .label { display: block; font-size: 0.75rem; color: #64748b; margin-bottom: 0.2rem; }
 .action-bar { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+/* Console */
+.console-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.console-header h1 { margin: 0; }
+
+.log-box {
+  background: #0a0c14;
+  border: 1px solid #2d3148;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  height: 420px;
+  overflow-y: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+  margin-bottom: 0.5rem;
+}
+
+.rcon-output {
+  background: #0a0c14;
+  border: 1px solid #2d3148;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  padding: 0.5rem 1rem;
+  max-height: 160px;
+  overflow-y: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  margin-bottom: 0.75rem;
+}
+
+.log-line { white-space: pre-wrap; word-break: break-all; }
+.log-dim   { color: #475569; }
+.rcon-ok   { color: #86efac; }
+.rcon-err  { color: #fca5a5; }
+.log-prompt { color: #7c8cf8; margin-right: 0.5rem; }
+.log-response { color: #e2e8f0; }
+
+.rcon-form { display: flex; gap: 0.5rem; }
+.rcon-form input {
+  flex: 1;
+  padding: 0.6rem 0.8rem;
+  background: #0f1117;
+  border: 1px solid #2d3148;
+  border-radius: 6px;
+  color: #e2e8f0;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+}
+.rcon-form input:focus { outline: 2px solid #7c8cf8; border-color: transparent; }
+.rcon-form input:disabled { opacity: 0.4; }
