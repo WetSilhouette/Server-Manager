@@ -32,7 +32,7 @@ async def login_page(request: Request):
     if request.session.get(SESSION_KEY):
         return RedirectResponse("/dashboard", status_code=303)
     csrf = request.session.setdefault("csrf", __import__("secrets").token_hex(16))
-    return templates.TemplateResponse("login.html", {"request": request, "csrf_token": csrf})
+    return templates.TemplateResponse(request, "login.html", {"csrf_token": csrf})
 
 
 @router.post("/login", response_class=HTMLResponse)
@@ -46,15 +46,15 @@ async def login_submit(
 
     if csrf_token != request.session.get("csrf"):
         return templates.TemplateResponse(
-            "login.html",
-            {"request": request, "error": "Invalid request.", "csrf_token": csrf_token},
+            request, "login.html",
+            {"error": "Invalid request.", "csrf_token": csrf_token},
             status_code=400,
         )
 
     if _is_rate_limited(ip):
         return templates.TemplateResponse(
-            "login.html",
-            {"request": request, "error": "Too many attempts. Try again shortly.", "csrf_token": csrf_token},
+            request, "login.html",
+            {"error": "Too many attempts. Try again shortly.", "csrf_token": csrf_token},
             status_code=429,
         )
 
@@ -64,8 +64,8 @@ async def login_submit(
 
     if not user or not verify_password(password, user.password_hash):
         return templates.TemplateResponse(
-            "login.html",
-            {"request": request, "error": "Invalid credentials.", "csrf_token": csrf_token},
+            request, "login.html",
+            {"error": "Invalid credentials.", "csrf_token": csrf_token},
             status_code=401,
         )
 

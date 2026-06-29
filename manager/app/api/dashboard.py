@@ -35,5 +35,5 @@ async def dashboard(request: Request):
 
     user = await get_current_user(request)
     return templates.TemplateResponse(
-        "dashboard.html", {"request": request, "modpacks": modpacks, "user": user}
+        request, "dashboard.html", {"modpacks": modpacks, "user": user}
     )
