@@ -1,0 +1,7 @@
+manager/manager.db
+__pycache__/
+*.pyc
+.venv/
+servers/
+backups/
+.claude
