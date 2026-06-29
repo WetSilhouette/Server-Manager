@@ -9,6 +9,7 @@ from app.api.dashboard import router as dashboard_router
 from app.api.modpacks import router as modpacks_router
 from app.api.console import router as console_router
 from app.api.updates import router as updates_router
+from app.api.backups import router as backups_router
 
 SECRET_KEY = secrets.token_hex(32)  # replaced by env var in production
 
@@ -30,6 +31,7 @@ app.include_router(dashboard_router)
 app.include_router(modpacks_router)
 app.include_router(console_router)
 app.include_router(updates_router)
+app.include_router(backups_router)
 
 
 @app.get("/health")

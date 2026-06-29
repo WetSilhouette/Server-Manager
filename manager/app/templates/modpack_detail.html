@@ -48,6 +48,7 @@
     <button class="btn btn-secondary">Check for update</button>
   </form>
   <a href="/modpacks/{{ mp.id }}/console" class="btn btn-secondary">Console</a>
+  <a href="/modpacks/{{ mp.id }}/backups" class="btn btn-secondary">Backups</a>
   <a href="/modpacks/{{ mp.id }}/edit" class="btn btn-secondary">Edit Settings</a>
   <form method="post" action="/modpacks/{{ mp.id }}/delete" style="display:inline"
         onsubmit="return confirm('Delete {{ mp.name }} and remove its container? World data is kept.')">

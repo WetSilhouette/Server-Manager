@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Backups — {{ mp.name }}{% endblock %}
+{% block content %}
+<div class="detail-header">
+  <h1>{{ mp.name }} — Backups</h1>
+  <a href="/modpacks/{{ mp.id }}" class="btn btn-secondary" style="margin-left:auto">← Detail</a>
+</div>
+
+<form method="post" action="/modpacks/{{ mp.id }}/backup" style="margin-bottom:1.5rem">
+  <button class="btn">Backup now</button>
+</form>
+
+{% if backups %}
+<table class="backup-table">
+  <thead>
+    <tr>
+      <th>Created (UTC)</th>
+      <th>File</th>
+      <th>Size</th>
+      <th>File ID</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for b in backups %}
+    <tr>
+      <td>{{ b.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+      <td class="mono">{{ b.filename }}</td>
+      <td>{{ "%.1f MB" | format(b.size_bytes / 1048576) }}</td>
+      <td>{{ b.get('file_id_snapshot', '—') or '—' }}</td>
+      <td>
+        <form method="post" action="/modpacks/{{ mp.id }}/backups/restore"
+              onsubmit="return confirm('Restore this backup? The server will be stopped and all current world data replaced.')">
+          <input type="hidden" name="filepath" value="{{ b.filepath }}">
+          <button class="btn btn-warn" type="submit">Restore</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No backups yet. Click <strong>Backup now</strong> to create one.</p>
+{% endif %}
+{% endblock %}

@@ -234,6 +234,30 @@ button[disabled] { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
 .rcon-form input:focus { outline: 2px solid #7c8cf8; border-color: transparent; }
 .rcon-form input:disabled { opacity: 0.4; }
 
+/* Backup table */
+.backup-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin-top: 0.5rem;
+}
+.backup-table th {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  color: #64748b;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid #2d3148;
+}
+.backup-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #1e2235;
+  color: #cbd5e1;
+}
+.backup-table tr:last-child td { border-bottom: none; }
+.mono { font-family: ui-monospace, monospace; font-size: 0.82rem; }
+
 /* Update indicators */
 .update-badge {
   font-size: 0.78rem;
