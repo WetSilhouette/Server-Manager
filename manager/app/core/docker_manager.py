@@ -9,7 +9,8 @@ _client: docker.DockerClient | None = None
 from app.core.config import get_cf_api_key
 # Absolute path: manager/app/core/ -> manager/app/ -> manager/ -> project root -> servers/
 SERVERS_ROOT = Path(__file__).resolve().parents[3] / "servers"
-IMAGE = "itzg/minecraft-server:java21"
+IMAGE_BASE = "itzg/minecraft-server"
+IMAGE = f"{IMAGE_BASE}:java21"  # fallback used by recreate_container directly
 
 
 def client() -> docker.DockerClient:
@@ -66,8 +67,9 @@ def create_container(modpack: Modpack, instance: ServerInstance) -> None:
 
     from app.core.backup_manager import _safe_name
     volume_path = str(SERVERS_ROOT / _safe_name(modpack.name) / "data")
+    image = f"{IMAGE_BASE}:{modpack.java_version}"
     c.containers.run(
-        IMAGE,
+        image,
         name=instance.container_name,
         detach=True,
         environment=_env_vars(modpack, instance),

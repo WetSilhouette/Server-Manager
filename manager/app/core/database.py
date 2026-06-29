@@ -19,6 +19,7 @@ async def _migrate(conn) -> None:
         ("modpacks", "update_available", "INTEGER NOT NULL DEFAULT 0"),
         ("modpacks", "latest_file_id", "INTEGER"),
         ("modpacks", "latest_file_name", "VARCHAR(256)"),
+        ("modpacks", "java_version", "VARCHAR(16) NOT NULL DEFAULT 'java21'"),
     ]
     for table, col, typedef in new_cols:
         try:

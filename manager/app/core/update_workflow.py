@@ -14,7 +14,7 @@ import docker
 from app.core.backup_manager import create_backup, restore_backup, prune_backups
 from app.core.config import get_cf_api_key
 from app.core.docker_manager import (
-    IMAGE, SERVERS_ROOT,
+    IMAGE_BASE, SERVERS_ROOT,
     client as docker_client,
     stop_container, remove_container, get_status,
 )
@@ -99,8 +99,9 @@ def _recreate_container(mp: Modpack, inst: ServerInstance, new_file_id: int | No
         "25565/tcp": inst.game_port,
         f"{inst.rcon_port}/tcp": ("127.0.0.1", inst.rcon_port),
     }
+    image = f"{IMAGE_BASE}:{mp.java_version}"
     dc.containers.run(
-        IMAGE,
+        image,
         name=inst.container_name,
         detach=True,
         environment=env,

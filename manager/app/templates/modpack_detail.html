@@ -15,6 +15,7 @@
   <div><span class="label">File ID</span> {{ mp.current_file_id or '—' }}</div>
   <div><span class="label">Channel</span> {{ mp.release_channel }}</div>
   <div><span class="label">Memory</span> {{ mp.memory_limit }}</div>
+  <div><span class="label">Java</span> {{ mp.java_version }}</div>
   <div><span class="label">Auto-apply</span> {{ 'Yes' if mp.auto_apply else 'No' }}</div>
   {% if mp.instance %}
   <div><span class="label">Game Port</span> {{ mp.instance.game_port }}</div>

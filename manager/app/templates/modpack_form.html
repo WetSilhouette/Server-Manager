@@ -18,6 +18,14 @@
   <label>File ID <span class="hint">(leave blank to use latest)</span>
     <input type="text" name="current_file_id" value="{{ mp.current_file_id if mp and mp.current_file_id else '' }}">
   </label>
+  <label>Java Version
+    <select name="java_version">
+      {% set jv = mp.java_version if mp else 'java21' %}
+      <option value="java8"  {{ "selected" if jv == "java8"  }}>Java 8  — MC 1.16 and older</option>
+      <option value="java17" {{ "selected" if jv == "java17" }}>Java 17 — MC 1.18–1.20 (Forge/Fabric)</option>
+      <option value="java21" {{ "selected" if jv == "java21" }}>Java 21 — MC 1.21+ (NeoForge/Fabric) ← default</option>
+    </select>
+  </label>
   <label>Release Channel
     <select name="release_channel">
       {% for ch in ["release", "beta", "alpha"] %}
