@@ -44,6 +44,11 @@
     Auto-apply updates
   </label>
 
+  <label>Extra environment variables <span class="hint">(JSON object, e.g. {"CF_EXCLUDE_MODS":"cc-tweaked"})</span>
+    <textarea name="extra_env_json" rows="3" spellcheck="false"
+              style="font-family:ui-monospace,monospace;font-size:0.85rem">{{ mp.extra_env_json if mp else '{}' }}</textarea>
+  </label>
+
   {% if not mp %}
   <fieldset>
     <legend>Server ports</legend>

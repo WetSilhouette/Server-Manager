@@ -94,6 +94,9 @@ def _recreate_container(mp: Modpack, inst: ServerInstance, new_file_id: int | No
     if new_file_id:
         env["CF_FILE_ID"] = str(new_file_id)
 
+    from app.core.docker_manager import _parse_extra_env
+    env.update(_parse_extra_env(mp))
+
     volume_path = str(SERVERS_ROOT / mp.name / "data")
     port_bindings = {
         "25565/tcp": inst.game_port,

@@ -25,6 +25,15 @@ def _container_name(modpack_name: str) -> str:
     return f"mc_{safe}"
 
 
+def _parse_extra_env(modpack: Modpack) -> dict:
+    import json
+    try:
+        extra = json.loads(modpack.extra_env_json or "{}")
+        return {str(k): str(v) for k, v in extra.items() if k}
+    except (ValueError, TypeError):
+        return {}
+
+
 def _env_vars(modpack: Modpack, instance: ServerInstance) -> dict:
     env = {
         "EULA": "TRUE",
@@ -39,6 +48,8 @@ def _env_vars(modpack: Modpack, instance: ServerInstance) -> dict:
     # Only set CF_FILE_ID when we have one; omitting it lets the image pick the latest file
     if modpack.current_file_id:
         env["CF_FILE_ID"] = str(modpack.current_file_id)
+    # Extra env vars override built-in ones last so the user has full control
+    env.update(_parse_extra_env(modpack))
     return env
 
 

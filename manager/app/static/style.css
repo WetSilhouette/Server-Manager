@@ -138,6 +138,19 @@ p { font-size: 0.9rem; color: #94a3b8; margin-bottom: 0.25rem; }
   color: #e2e8f0;
   font-size: 0.95rem;
 }
+.form-card textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.6rem 0.8rem;
+  background: #0f1117;
+  border: 1px solid #2d3148;
+  border-radius: 6px;
+  color: #e2e8f0;
+  font-size: 0.95rem;
+  resize: vertical;
+}
+.form-card textarea:focus { outline: 2px solid #7c8cf8; border-color: transparent; }
 .form-card input:focus, .form-card select:focus {
   outline: 2px solid #7c8cf8;
   border-color: transparent;

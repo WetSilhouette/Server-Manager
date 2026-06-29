@@ -40,6 +40,7 @@ class Modpack(Base):
     )
     retention_count: Mapped[int] = mapped_column(Integer, default=5)
     java_version: Mapped[str] = mapped_column(String(16), default="java21")
+    extra_env_json: Mapped[str] = mapped_column(Text, default="{}")
     update_available: Mapped[bool] = mapped_column(Boolean, default=False)
     latest_file_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     latest_file_name: Mapped[str | None] = mapped_column(String(256), nullable=True)

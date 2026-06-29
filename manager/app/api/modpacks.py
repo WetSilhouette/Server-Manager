@@ -59,6 +59,7 @@ async def new_modpack_submit(
     auto_apply: bool = Form(False),
     retention_count: int = Form(5),
     java_version: str = Form("java21"),
+    extra_env_json: str = Form("{}"),
     game_port: int = Form(25565),
     rcon_port: int = Form(25575),
 ):
@@ -80,6 +81,7 @@ async def new_modpack_submit(
             auto_apply=auto_apply,
             retention_count=retention_count,
             java_version=java_version,
+            extra_env_json=extra_env_json,
         )
         db.add(mp)
         await db.flush()
@@ -150,6 +152,7 @@ async def edit_modpack_submit(
     auto_apply: bool = Form(False),
     retention_count: int = Form(5),
     java_version: str = Form("java21"),
+    extra_env_json: str = Form("{}"),
 ):
     if redir := _guard(request):
         return redir
@@ -167,6 +170,7 @@ async def edit_modpack_submit(
         mp.auto_apply = auto_apply
         mp.retention_count = retention_count
         mp.java_version = java_version
+        mp.extra_env_json = extra_env_json
         await db.commit()
     return RedirectResponse(f"/modpacks/{modpack_id}", status_code=303)
 
