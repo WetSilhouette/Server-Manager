@@ -194,22 +194,39 @@ async def action_start(request: Request, modpack_id: int):
     mp = await _get_modpack(modpack_id)
     if not mp or not mp.instance:
         raise HTTPException(404)
+
+    from docker.errors import NotFound as DockerNotFound
+    from app.core.docker_manager import client as docker_client
+
+    error_msg: str | None = None
     try:
-        # If container doesn't exist yet, create it first
-        from docker.errors import NotFound
-        from app.core.docker_manager import client
         try:
-            client().containers.get(mp.instance.container_name)
-        except NotFound:
+            ct = docker_client().containers.get(mp.instance.container_name)
+            # Container exists — start it if stopped, leave it alone if already running
+            if ct.status not in ("running", "restarting"):
+                ct.start()
+        except DockerNotFound:
+            # First launch — create (containers.run already starts it)
             create_container(mp, mp.instance)
-        start_container(mp.instance.container_name)
         status = "starting"
     except Exception as e:
         status = "stopped"
+        error_msg = str(e)
+
     async with AsyncSessionLocal() as db:
         inst = await db.get(ServerInstance, mp.instance.id)
         inst.status = status
         await db.commit()
+
+    if error_msg:
+        # Re-render detail page with the error visible
+        mp.instance.status = status
+        user = await get_current_user(request)
+        return templates.TemplateResponse(
+            request, "modpack_detail.html",
+            {"mp": mp, "user": user, "error": f"Failed to start: {error_msg}"},
+            status_code=500,
+        )
     return RedirectResponse(f"/modpacks/{modpack_id}", status_code=303)
 
 

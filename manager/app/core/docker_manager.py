@@ -1,4 +1,5 @@
 import secrets
+from pathlib import Path
 import docker
 from docker.errors import NotFound, APIError
 from app.models.models import Modpack, ServerInstance
@@ -6,7 +7,8 @@ from app.models.models import Modpack, ServerInstance
 _client: docker.DockerClient | None = None
 
 CF_API_KEY = "$2a$10$l4Tm72qDj/gIODEiLrmjy.D.RgKu4HD7.tJv9ENoQdEjC4GMj2xpG"
-SERVERS_ROOT = "../servers"
+# Absolute path: manager/app/core/ -> manager/app/ -> manager/ -> project root -> servers/
+SERVERS_ROOT = Path(__file__).resolve().parents[3] / "servers"
 IMAGE = "itzg/minecraft-server"
 
 
@@ -23,17 +25,20 @@ def _container_name(modpack_name: str) -> str:
 
 
 def _env_vars(modpack: Modpack, instance: ServerInstance) -> dict:
-    return {
+    env = {
         "EULA": "TRUE",
         "TYPE": "AUTO_CURSEFORGE",
         "CF_API_KEY": CF_API_KEY,
         "CF_SLUG": modpack.cf_slug,
-        "CF_FILE_ID": str(modpack.current_file_id) if modpack.current_file_id else "",
         "MEMORY": modpack.memory_limit,
         "ENABLE_RCON": "true",
         "RCON_PASSWORD": instance.rcon_password,
         "RCON_PORT": str(instance.rcon_port),
     }
+    # Only set CF_FILE_ID when we have one; omitting it lets the image pick the latest file
+    if modpack.current_file_id:
+        env["CF_FILE_ID"] = str(modpack.current_file_id)
+    return env
 
 
 def _port_bindings(instance: ServerInstance) -> dict:
@@ -59,7 +64,7 @@ def create_container(modpack: Modpack, instance: ServerInstance) -> None:
     except NotFound:
         pass
 
-    volume_path = f"{SERVERS_ROOT}/{modpack.name}/data"
+    volume_path = str(SERVERS_ROOT / modpack.name / "data")
     c.containers.run(
         IMAGE,
         name=instance.container_name,
