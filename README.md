@@ -15,8 +15,10 @@ Self-hosted manager for running multiple CurseForge modpack servers on one Linux
 ## First-time setup
 
 ```bash
-# 1. Pull the correct Minecraft image
-docker pull itzg/minecraft-server:java21
+# 1. Pull the Minecraft images for the Java versions you need
+docker pull itzg/minecraft-server:java21   # MC 1.21+ / NeoForge / modern Fabric
+docker pull itzg/minecraft-server:java17   # MC 1.18–1.20 / Forge / Fabric
+docker pull itzg/minecraft-server:java8    # MC 1.16 and older
 
 # 2. Create the virtualenv and install dependencies
 cd manager
@@ -44,6 +46,10 @@ Go to **Settings** and paste your CurseForge API key.
    - **CurseForge Project ID** — find it on the modpack's CurseForge page (right column)
    - **CurseForge Slug** — the URL slug (e.g. `all-the-mods-9`)
    - **File ID** — leave blank to use the latest file, or pin to a specific one
+   - **Java Version** — pick based on the Minecraft version the modpack targets:
+     - `java21` — MC 1.21+ (NeoForge, modern Fabric) ← default
+     - `java17` — MC 1.18–1.20 (Forge, Fabric)
+     - `java8`  — MC 1.16 and older
    - **Memory Limit** — how much RAM to give the server (e.g. `4G`). Must be less than Docker's memory limit.
    - **Game Port / RCON Port** — must be unique per modpack if running multiple
 3. Click **Add Modpack**, then **Start** on the detail page.
