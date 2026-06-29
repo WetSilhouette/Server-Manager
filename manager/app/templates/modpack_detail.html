@@ -37,7 +37,16 @@
 </div>
 {% endif %}
 
+{% if mp.update_available %}
+<div class="update-banner">
+  <span>⬆ Update available — <strong>{{ mp.latest_file_name or mp.latest_file_id }}</strong></span>
+</div>
+{% endif %}
+
 <div class="action-bar" style="margin-top:1rem">
+  <form method="post" action="/modpacks/{{ mp.id }}/check-update" style="display:inline">
+    <button class="btn btn-secondary">Check for update</button>
+  </form>
   <a href="/modpacks/{{ mp.id }}/console" class="btn btn-secondary">Console</a>
   <a href="/modpacks/{{ mp.id }}/edit" class="btn btn-secondary">Edit Settings</a>
   <form method="post" action="/modpacks/{{ mp.id }}/delete" style="display:inline"

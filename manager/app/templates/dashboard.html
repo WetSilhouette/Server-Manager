@@ -12,6 +12,9 @@
     </p>
     <p>File ID: {{ mp.current_file_id or '—' }}</p>
     <p>Channel: {{ mp.release_channel }}</p>
+    {% if mp.update_available %}
+    <div class="update-badge">⬆ Update available: {{ mp.latest_file_name or mp.latest_file_id }}</div>
+    {% endif %}
     <div class="actions">
       <a href="/modpacks/{{ mp.id }}" class="btn">Detail</a>
     </div>

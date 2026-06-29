@@ -8,6 +8,7 @@ from app.api.auth import router as auth_router
 from app.api.dashboard import router as dashboard_router
 from app.api.modpacks import router as modpacks_router
 from app.api.console import router as console_router
+from app.api.updates import router as updates_router
 
 SECRET_KEY = secrets.token_hex(32)  # replaced by env var in production
 
@@ -15,6 +16,8 @@ SECRET_KEY = secrets.token_hex(32)  # replaced by env var in production
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_db()
+    from app.core.scheduler import start_scheduler
+    start_scheduler()
     yield
 
 
@@ -26,6 +29,7 @@ app.include_router(auth_router)
 app.include_router(dashboard_router)
 app.include_router(modpacks_router)
 app.include_router(console_router)
+app.include_router(updates_router)
 
 
 @app.get("/health")
