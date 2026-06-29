@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ mp.name }} — Server Manager{% endblock %}
+{% block content %}
+<div class="detail-header">
+  <h1>{{ mp.name }}</h1>
+  <span class="status status-{{ mp.instance.status if mp.instance else 'stopped' }}">
+    {{ mp.instance.status if mp.instance else 'no instance' }}
+  </span>
+</div>
+
+<div class="info-grid">
+  <div><span class="label">CurseForge Slug</span> {{ mp.cf_slug }}</div>
+  <div><span class="label">Project ID</span> {{ mp.cf_project_id }}</div>
+  <div><span class="label">File ID</span> {{ mp.current_file_id or '—' }}</div>
+  <div><span class="label">Channel</span> {{ mp.release_channel }}</div>
+  <div><span class="label">Memory</span> {{ mp.memory_limit }}</div>
+  <div><span class="label">Auto-apply</span> {{ 'Yes' if mp.auto_apply else 'No' }}</div>
+  {% if mp.instance %}
+  <div><span class="label">Game Port</span> {{ mp.instance.game_port }}</div>
+  <div><span class="label">RCON Port</span> {{ mp.instance.rcon_port }}</div>
+  <div><span class="label">Container</span> {{ mp.instance.container_name }}</div>
+  {% endif %}
+</div>
+
+{% if mp.instance %}
+<div class="action-bar">
+  <form method="post" action="/modpacks/{{ mp.id }}/start" style="display:inline">
+    <button class="btn" {{ 'disabled' if mp.instance.status == 'running' }}>Start</button>
+  </form>
+  <form method="post" action="/modpacks/{{ mp.id }}/stop" style="display:inline">
+    <button class="btn btn-warn" {{ 'disabled' if mp.instance.status == 'stopped' }}>Stop</button>
+  </form>
+  <form method="post" action="/modpacks/{{ mp.id }}/restart" style="display:inline">
+    <button class="btn btn-secondary" {{ 'disabled' if mp.instance.status == 'stopped' }}>Restart</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="action-bar" style="margin-top:1rem">
+  <a href="/modpacks/{{ mp.id }}/edit" class="btn btn-secondary">Edit Settings</a>
+  <form method="post" action="/modpacks/{{ mp.id }}/delete" style="display:inline"
+        onsubmit="return confirm('Delete {{ mp.name }} and remove its container? World data is kept.')">
+    <button class="btn btn-danger">Delete</button>
+  </form>
+</div>
+
+<p style="margin-top:2rem"><a href="/dashboard">← Dashboard</a></p>
+{% endblock %}

@@ -1,0 +1,118 @@
+import secrets
+import docker
+from docker.errors import NotFound, APIError
+from app.models.models import Modpack, ServerInstance
+
+_client: docker.DockerClient | None = None
+
+CF_API_KEY = "$2a$10$l4Tm72qDj/gIODEiLrmjy.D.RgKu4HD7.tJv9ENoQdEjC4GMj2xpG"
+SERVERS_ROOT = "../servers"
+IMAGE = "itzg/minecraft-server"
+
+
+def client() -> docker.DockerClient:
+    global _client
+    if _client is None:
+        _client = docker.from_env()
+    return _client
+
+
+def _container_name(modpack_name: str) -> str:
+    safe = modpack_name.lower().replace(" ", "_")
+    return f"mc_{safe}"
+
+
+def _env_vars(modpack: Modpack, instance: ServerInstance) -> dict:
+    return {
+        "EULA": "TRUE",
+        "TYPE": "AUTO_CURSEFORGE",
+        "CF_API_KEY": CF_API_KEY,
+        "CF_SLUG": modpack.cf_slug,
+        "CF_FILE_ID": str(modpack.current_file_id) if modpack.current_file_id else "",
+        "MEMORY": modpack.memory_limit,
+        "ENABLE_RCON": "true",
+        "RCON_PASSWORD": instance.rcon_password,
+        "RCON_PORT": str(instance.rcon_port),
+    }
+
+
+def _port_bindings(instance: ServerInstance) -> dict:
+    return {
+        f"25565/tcp": instance.game_port,
+        f"{instance.rcon_port}/tcp": ("127.0.0.1", instance.rcon_port),
+    }
+
+
+def container_name_for(modpack_name: str) -> str:
+    return _container_name(modpack_name)
+
+
+def generate_rcon_password() -> str:
+    return secrets.token_hex(16)
+
+
+def create_container(modpack: Modpack, instance: ServerInstance) -> None:
+    c = client()
+    try:
+        old = c.containers.get(instance.container_name)
+        old.remove(force=True)
+    except NotFound:
+        pass
+
+    volume_path = f"{SERVERS_ROOT}/{modpack.name}/data"
+    c.containers.run(
+        IMAGE,
+        name=instance.container_name,
+        detach=True,
+        environment=_env_vars(modpack, instance),
+        ports=_port_bindings(instance),
+        volumes={volume_path: {"bind": "/data", "mode": "rw"}},
+        restart_policy={"Name": "no"},
+    )
+
+
+def start_container(container_name: str) -> None:
+    c = client()
+    c.containers.get(container_name).start()
+
+
+def stop_container(container_name: str, timeout: int = 30) -> None:
+    c = client()
+    try:
+        c.containers.get(container_name).stop(timeout=timeout)
+    except NotFound:
+        pass
+
+
+def remove_container(container_name: str) -> None:
+    c = client()
+    try:
+        c.containers.get(container_name).remove(force=True)
+    except NotFound:
+        pass
+
+
+def restart_container(container_name: str, timeout: int = 30) -> None:
+    c = client()
+    c.containers.get(container_name).restart(timeout=timeout)
+
+
+def get_status(container_name: str) -> str:
+    """Returns: running | stopped | starting | exited | unknown"""
+    try:
+        ct = client().containers.get(container_name)
+        state = ct.status  # created / running / paused / restarting / exited / dead
+        if state == "running":
+            return "running"
+        if state in ("created", "restarting"):
+            return "starting"
+        return "stopped"
+    except NotFound:
+        return "stopped"
+
+
+def recreate_container(modpack: Modpack, instance: ServerInstance) -> None:
+    """Stop, remove, and re-create the container (used during updates)."""
+    stop_container(instance.container_name)
+    remove_container(instance.container_name)
+    create_container(modpack, instance)
