@@ -119,6 +119,38 @@ If the manager process dies while an update is in progress, the server instance 
 
 ---
 
+## Running as a service (Linux — systemd)
+
+A unit file is provided at `server-manager.service`. To install it:
+
+```bash
+# 1. Edit the User= and WorkingDirectory= / ExecStart= paths in the file first
+nano server-manager.service
+
+# 2. Copy to systemd and enable
+sudo cp server-manager.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable server-manager   # auto-start on boot
+sudo systemctl start server-manager
+
+# Check status / logs
+sudo systemctl status server-manager
+sudo journalctl -u server-manager -f
+```
+
+**What survives a host reboot:**
+- `manager/manager.db` — all modpack configs, backup records, update history
+- `manager/.secret_key` — session secret, so existing browser sessions stay valid
+- `servers/<name>/data/` — world data (Docker volumes are on local disk)
+- `backups/<name>/*.tar.gz` — all backups
+
+**What does NOT auto-start on reboot:**
+- The Minecraft containers — per the project requirement, servers are started manually via the panel. Only the manager itself auto-restarts.
+
+After a reboot, open the panel, and start each server you want running.
+
+---
+
 ## Directory layout
 
 ```
