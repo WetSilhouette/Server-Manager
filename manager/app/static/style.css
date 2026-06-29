@@ -274,6 +274,20 @@ button[disabled] { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
 .toast-warn    { background: #451a03; border: 1px solid #92400e; color: #fde68a; }
 .toast-info    { background: #1e3a5f; border: 1px solid #1e40af; color: #bfdbfe; }
 
+/* Excluded mods add form */
+.exclude-add-form { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.exclude-add-form input[type="text"] {
+  padding: 0.6rem 0.8rem;
+  background: #0f1117;
+  border: 1px solid #2d3148;
+  border-radius: 6px;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+  flex: 1;
+  min-width: 180px;
+}
+.exclude-add-form input:focus { outline: 2px solid #7c8cf8; border-color: transparent; }
+
 /* Backup table */
 .backup-table {
   width: 100%;

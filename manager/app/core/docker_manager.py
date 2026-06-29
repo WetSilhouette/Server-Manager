@@ -29,9 +29,24 @@ def _parse_extra_env(modpack: Modpack) -> dict:
     import json
     try:
         extra = json.loads(modpack.extra_env_json or "{}")
-        return {str(k): str(v) for k, v in extra.items() if k}
+        env = {str(k): str(v) for k, v in extra.items() if k}
     except (ValueError, TypeError):
-        return {}
+        env = {}
+
+    # Build CF_EXCLUDE_MODS from the excluded_mods list, merged with any
+    # CF_EXCLUDE_MODS already in extra_env_json
+    try:
+        excluded = json.loads(modpack.excluded_mods_json or "[]")
+        ids = [str(e["id"]) for e in excluded if e.get("id")]
+    except (ValueError, TypeError, KeyError):
+        ids = []
+
+    if ids:
+        existing = env.get("CF_EXCLUDE_MODS", "")
+        combined = ",".join(filter(None, [existing] + ids))
+        env["CF_EXCLUDE_MODS"] = combined
+
+    return env
 
 
 def _env_vars(modpack: Modpack, instance: ServerInstance) -> dict:
