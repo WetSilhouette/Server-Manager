@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Update History — {{ mp.name }}{% endblock %}
+{% block content %}
+<div class="detail-header">
+  <h1>{{ mp.name }} — Update History</h1>
+  <a href="/modpacks/{{ mp.id }}" class="btn btn-secondary" style="margin-left:auto">← Detail</a>
+</div>
+
+{% if history %}
+<div class="history-list">
+  {% for h in history %}
+  <div class="history-card history-{{ h.status }}">
+    <div class="history-header">
+      <span class="history-status">{{ h.status.replace('_', ' ').title() }}</span>
+      <span class="history-time">{{ h.started_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+      {% if h.finished_at %}
+      <span class="history-duration">
+        ({{ ((h.finished_at - h.started_at).total_seconds() / 60) | round(1) }} min)
+      </span>
+      {% endif %}
+    </div>
+    <div class="history-meta">
+      <span>{{ h.old_file_id or '?' }} → {{ h.new_file_id or '?' }}</span>
+    </div>
+    {% if h.log_text %}
+    <details>
+      <summary>Log</summary>
+      <pre class="history-log">{{ h.log_text }}</pre>
+    </details>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p>No update history yet.</p>
+{% endif %}
+{% endblock %}

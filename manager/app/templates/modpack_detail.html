@@ -40,6 +40,10 @@
 {% if mp.update_available %}
 <div class="update-banner">
   <span>⬆ Update available — <strong>{{ mp.latest_file_name or mp.latest_file_id }}</strong></span>
+  <form method="post" action="/modpacks/{{ mp.id }}/apply-update" style="display:inline;margin-left:1rem"
+        onsubmit="return confirm('Start the full update workflow? Players will be warned, the server will back up, update, and roll back automatically if it crashes.')">
+    <button class="btn">Apply update</button>
+  </form>
 </div>
 {% endif %}
 
@@ -49,6 +53,7 @@
   </form>
   <a href="/modpacks/{{ mp.id }}/console" class="btn btn-secondary">Console</a>
   <a href="/modpacks/{{ mp.id }}/backups" class="btn btn-secondary">Backups</a>
+  <a href="/modpacks/{{ mp.id }}/history" class="btn btn-secondary">History</a>
   <a href="/modpacks/{{ mp.id }}/edit" class="btn btn-secondary">Edit Settings</a>
   <form method="post" action="/modpacks/{{ mp.id }}/delete" style="display:inline"
         onsubmit="return confirm('Delete {{ mp.name }} and remove its container? World data is kept.')">
