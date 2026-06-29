@@ -9,7 +9,7 @@ _client: docker.DockerClient | None = None
 CF_API_KEY = "$2a$10$l4Tm72qDj/gIODEiLrmjy.D.RgKu4HD7.tJv9ENoQdEjC4GMj2xpG"
 # Absolute path: manager/app/core/ -> manager/app/ -> manager/ -> project root -> servers/
 SERVERS_ROOT = Path(__file__).resolve().parents[3] / "servers"
-IMAGE = "itzg/minecraft-server"
+IMAGE = "itzg/minecraft-server:java21"
 
 
 def client() -> docker.DockerClient:
