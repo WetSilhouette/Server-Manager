@@ -208,15 +208,19 @@ async def action_start(request: Request, modpack_id: int):
 
     error_msg: str | None = None
     try:
+        # Always recreate so env vars (CF_EXCLUDE_MODS, memory, etc.) are current.
+        # itzg skips re-downloading mods that are already on disk so this is fast.
         try:
             ct = docker_client().containers.get(mp.instance.container_name)
-            # Container exists — start it if stopped, leave it alone if already running
-            if ct.status not in ("running", "restarting"):
-                ct.start()
+            if ct.status == "running":
+                status = "running"  # already up, nothing to do
+            else:
+                ct.remove(force=True)
+                create_container(mp, mp.instance)
+                status = "starting"
         except DockerNotFound:
-            # First launch — create (containers.run already starts it)
             create_container(mp, mp.instance)
-        status = "starting"
+            status = "starting"
     except Exception as e:
         status = "stopped"
         error_msg = str(e)
