@@ -1,8 +1,8 @@
-import secrets
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
+from app.core.config import get_secret_key, load_cf_api_key_from_db
 from app.core.database import init_db
 from app.api.auth import router as auth_router
 from app.api.dashboard import router as dashboard_router
@@ -12,19 +12,25 @@ from app.api.updates import router as updates_router
 from app.api.backups import router as backups_router
 from app.api.settings import router as settings_router
 
-SECRET_KEY = secrets.token_hex(32)  # replaced by env var in production
-
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_db()
+    await load_cf_api_key_from_db()
     from app.core.scheduler import start_scheduler
     start_scheduler()
     yield
 
 
 app = FastAPI(lifespan=lifespan)
-app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, session_cookie="sm_session", https_only=False)
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=get_secret_key(),
+    session_cookie="sm_session",
+    https_only=False,    # set True if you ever put this behind TLS
+    same_site="strict",  # CSRF mitigation
+    max_age=43200,       # 12-hour session lifetime
+)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 app.include_router(auth_router)

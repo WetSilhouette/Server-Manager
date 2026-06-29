@@ -1,7 +1,7 @@
 import httpx
 from dataclasses import dataclass
 
-CF_API_KEY = "$2a$10$l4Tm72qDj/gIODEiLrmjy.D.RgKu4HD7.tJv9ENoQdEjC4GMj2xpG"
+from app.core.config import get_cf_api_key
 CF_BASE = "https://api.curseforge.com/v1"
 
 RELEASE_CHANNEL = {"release": 1, "beta": 2, "alpha": 3}
@@ -20,7 +20,7 @@ class CurseForgeError(Exception):
 
 
 def _headers() -> dict:
-    return {"x-api-key": CF_API_KEY, "Accept": "application/json"}
+    return {"x-api-key": get_cf_api_key(), "Accept": "application/json"}
 
 
 def get_mod_files(project_id: int, game_version: str | None = None) -> list[CurseForgeFile]:

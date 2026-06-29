@@ -61,6 +61,11 @@ async def settings_save(
         s.default_retention_count = default_retention_count
         await db.commit()
 
+    # Update the in-memory CF API key cache
+    from app.core.config import set_cf_api_key
+    if cf_api_key:
+        set_cf_api_key(cf_api_key)
+
     # Reschedule the update checker with new interval
     from app.core.scheduler import reschedule
     try:

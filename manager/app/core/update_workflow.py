@@ -12,8 +12,9 @@ from typing import Callable
 import docker
 
 from app.core.backup_manager import create_backup, restore_backup, prune_backups
+from app.core.config import get_cf_api_key
 from app.core.docker_manager import (
-    CF_API_KEY, IMAGE, SERVERS_ROOT,
+    IMAGE, SERVERS_ROOT,
     client as docker_client,
     stop_container, remove_container, get_status,
 )
@@ -82,7 +83,7 @@ def _recreate_container(mp: Modpack, inst: ServerInstance, new_file_id: int | No
     env = {
         "EULA": "TRUE",
         "TYPE": "AUTO_CURSEFORGE",
-        "CF_API_KEY": CF_API_KEY,
+        "CF_API_KEY": get_cf_api_key(),
         "CF_SLUG": mp.cf_slug,
         "MEMORY": mp.memory_limit,
         "ENABLE_RCON": "true",

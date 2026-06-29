@@ -6,7 +6,7 @@ from app.models.models import Modpack, ServerInstance
 
 _client: docker.DockerClient | None = None
 
-CF_API_KEY = "$2a$10$l4Tm72qDj/gIODEiLrmjy.D.RgKu4HD7.tJv9ENoQdEjC4GMj2xpG"
+from app.core.config import get_cf_api_key
 # Absolute path: manager/app/core/ -> manager/app/ -> manager/ -> project root -> servers/
 SERVERS_ROOT = Path(__file__).resolve().parents[3] / "servers"
 IMAGE = "itzg/minecraft-server:java21"
@@ -28,7 +28,7 @@ def _env_vars(modpack: Modpack, instance: ServerInstance) -> dict:
     env = {
         "EULA": "TRUE",
         "TYPE": "AUTO_CURSEFORGE",
-        "CF_API_KEY": CF_API_KEY,
+        "CF_API_KEY": get_cf_api_key(),
         "CF_SLUG": modpack.cf_slug,
         "MEMORY": modpack.memory_limit,
         "ENABLE_RCON": "true",
@@ -64,7 +64,8 @@ def create_container(modpack: Modpack, instance: ServerInstance) -> None:
     except NotFound:
         pass
 
-    volume_path = str(SERVERS_ROOT / modpack.name / "data")
+    from app.core.backup_manager import _safe_name
+    volume_path = str(SERVERS_ROOT / _safe_name(modpack.name) / "data")
     c.containers.run(
         IMAGE,
         name=instance.container_name,
