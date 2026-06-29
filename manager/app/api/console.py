@@ -73,31 +73,45 @@ async def rcon_command(request: Request, modpack_id: int):
 
 @router.websocket("/ws/modpacks/{modpack_id}/logs")
 async def log_stream(websocket: WebSocket, modpack_id: int):
-    # Auth check via session cookie
-    session = websocket.session if hasattr(websocket, "session") else {}
-    # Starlette passes session via state when SessionMiddleware is active
     await websocket.accept()
 
     mp = await _get_modpack(modpack_id)
     if not mp or not mp.instance:
-        await websocket.send_text("ERROR: modpack not found")
+        await websocket.send_text("[Server Manager] Modpack not found.\n")
         await websocket.close()
         return
 
     container_name = mp.instance.container_name
     loop = asyncio.get_event_loop()
+    dc = docker.from_env()
 
-    def _stream_logs():
+    # Wait up to 60 s for the container to exist (e.g. just clicked Start)
+    waited = 0
+    while waited < 60:
         try:
-            dc = docker.from_env()
-            container = dc.containers.get(container_name)
-            for chunk in container.logs(stream=True, follow=True, tail=200):
-                yield chunk.decode("utf-8", errors="replace")
-        except Exception as e:
-            yield f"[log stream error: {e}]\n"
+            dc.containers.get(container_name)
+            break
+        except docker.errors.NotFound:
+            if waited == 0:
+                await websocket.send_text(
+                    "[Server Manager] Container not started yet — waiting...\n"
+                )
+            await asyncio.sleep(2)
+            waited += 2
+    else:
+        await websocket.send_text(
+            "[Server Manager] Container never appeared. Start the server first.\n"
+        )
+        await websocket.close()
+        return
+
+    def _iter_logs():
+        container = dc.containers.get(container_name)
+        for chunk in container.logs(stream=True, follow=True, tail=200):
+            yield chunk.decode("utf-8", errors="replace")
 
     try:
-        gen = _stream_logs()
+        gen = _iter_logs()
         while True:
             line = await loop.run_in_executor(None, next, gen, None)
             if line is None:
@@ -105,3 +119,7 @@ async def log_stream(websocket: WebSocket, modpack_id: int):
             await websocket.send_text(line)
     except WebSocketDisconnect:
         pass
+    except docker.errors.NotFound:
+        await websocket.send_text("[Server Manager] Container stopped.\n")
+    except Exception as e:
+        await websocket.send_text(f"[Server Manager] Log stream error: {e}\n")
