@@ -14,6 +14,16 @@ class AdminUser(Base):
     password_hash: Mapped[str] = mapped_column(String(128), nullable=False)
 
 
+class GlobalSettings(Base):
+    __tablename__ = "global_settings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    cf_api_key: Mapped[str] = mapped_column(String(256), default="")
+    check_interval_hours: Mapped[int] = mapped_column(Integer, default=6)
+    default_countdown_json: Mapped[str] = mapped_column(Text, default="[900,600,300,60,30]")
+    default_retention_count: Mapped[int] = mapped_column(Integer, default=5)
+
+
 class Modpack(Base):
     __tablename__ = "modpacks"
 

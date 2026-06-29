@@ -26,6 +26,24 @@ async def _migrate(conn) -> None:
         except Exception:
             pass  # column already exists
 
+    # Seed one global_settings row if the table is empty
+    from sqlalchemy import text
+    rows = (await conn.exec_driver_sql("SELECT COUNT(*) FROM global_settings")).fetchone()
+    if rows and rows[0] == 0:
+        await conn.exec_driver_sql(
+            "INSERT INTO global_settings (cf_api_key, check_interval_hours, "
+            "default_countdown_json, default_retention_count) VALUES (?, ?, ?, ?)",
+            ("", 6, "[900,600,300,60,30]", 5),
+        )
+
+
+async def get_settings():
+    from sqlalchemy import select
+    from app.models.models import GlobalSettings
+    async with AsyncSessionLocal() as db:
+        result = await db.execute(select(GlobalSettings).limit(1))
+        return result.scalar_one_or_none()
+
 
 async def get_db() -> AsyncSession:
     async with AsyncSessionLocal() as session:

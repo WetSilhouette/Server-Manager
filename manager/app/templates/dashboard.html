@@ -1,19 +1,29 @@
 {% extends "base.html" %}
 {% block title %}Dashboard — Server Manager{% endblock %}
 {% block content %}
-<h1>Dashboard</h1>
-<a href="/modpacks/new" class="btn">+ Add Modpack</a>
-<div class="card-grid">
+<div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
+  <h1 style="margin:0">Dashboard</h1>
+  <a href="/modpacks/new" class="btn" style="margin-left:auto">+ Add Modpack</a>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<div id="card-grid" class="card-grid">
   {% for mp in modpacks %}
-  <div class="card">
+  <div class="card" id="card-{{ mp.id }}" data-id="{{ mp.id }}">
     <h2>{{ mp.name }}</h2>
-    <p class="status status-{{ mp.instance.status if mp.instance else 'stopped' }}">
+    <p class="status status-{{ mp.instance.status if mp.instance else 'stopped' }}"
+       id="status-{{ mp.id }}">
       {{ mp.instance.status if mp.instance else 'no instance' }}
     </p>
     <p>File ID: {{ mp.current_file_id or '—' }}</p>
     <p>Channel: {{ mp.release_channel }}</p>
     {% if mp.update_available %}
-    <div class="update-badge">⬆ Update available: {{ mp.latest_file_name or mp.latest_file_id }}</div>
+    <div class="update-badge" id="update-badge-{{ mp.id }}">
+      ⬆ {{ mp.latest_file_name or mp.latest_file_id }}
+    </div>
+    {% else %}
+    <div class="update-badge" id="update-badge-{{ mp.id }}" style="display:none"></div>
     {% endif %}
     <div class="actions">
       <a href="/modpacks/{{ mp.id }}" class="btn">Detail</a>
@@ -23,4 +33,61 @@
   <p>No modpacks configured yet. <a href="/modpacks/new">Add one.</a></p>
   {% endfor %}
 </div>
+
+<script>
+(function () {
+  const POLL_MS = 5000;
+  const prevStatuses = {};
+
+  function toast(message, type) {
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}`;
+    el.textContent = message;
+    document.getElementById('toast-container').appendChild(el);
+    setTimeout(() => el.classList.add('toast-show'), 10);
+    setTimeout(() => {
+      el.classList.remove('toast-show');
+      setTimeout(() => el.remove(), 400);
+    }, 4000);
+  }
+
+  async function poll() {
+    try {
+      const resp = await fetch('/api/status');
+      if (!resp.ok) return;
+      const data = await resp.json();
+
+      data.forEach(mp => {
+        // Update status chip
+        const chip = document.getElementById(`status-${mp.id}`);
+        if (chip) {
+          const prev = prevStatuses[mp.id];
+          if (prev && prev !== mp.status) {
+            if (mp.status === 'running') toast(`${mp.name} is now running`, 'success');
+            else if (mp.status === 'stopped') toast(`${mp.name} stopped`, 'info');
+            else if (mp.status === 'rolling_back') toast(`${mp.name} rolling back!`, 'warn');
+          }
+          prevStatuses[mp.id] = mp.status;
+          chip.className = `status status-${mp.status}`;
+          chip.textContent = mp.status;
+        }
+
+        // Update badge
+        const badge = document.getElementById(`update-badge-${mp.id}`);
+        if (badge) {
+          if (mp.update_available) {
+            badge.textContent = `⬆ ${mp.latest_file_name || 'Update available'}`;
+            badge.style.display = '';
+          } else {
+            badge.style.display = 'none';
+          }
+        }
+      });
+    } catch (e) { /* network hiccup — ignore */ }
+  }
+
+  poll();
+  setInterval(poll, POLL_MS);
+})();
+</script>
 {% endblock %}

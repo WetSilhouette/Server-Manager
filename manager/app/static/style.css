@@ -234,6 +234,33 @@ button[disabled] { opacity: 0.4; cursor: not-allowed; pointer-events: none; }
 .rcon-form input:focus { outline: 2px solid #7c8cf8; border-color: transparent; }
 .rcon-form input:disabled { opacity: 0.4; }
 
+/* Toast notifications */
+.toast-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.toast {
+  padding: 0.65rem 1.1rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  opacity: 0;
+  transform: translateX(2rem);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+  max-width: 320px;
+}
+.toast-show { opacity: 1; transform: translateX(0); }
+.toast-success { background: #14532d; border: 1px solid #166534; color: #bbf7d0; }
+.toast-warn    { background: #451a03; border: 1px solid #92400e; color: #fde68a; }
+.toast-info    { background: #1e3a5f; border: 1px solid #1e40af; color: #bfdbfe; }
+
 /* Backup table */
 .backup-table {
   width: 100%;
